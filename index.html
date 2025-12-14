@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skills Passport</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Marked for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* --- CORE TYPOGRAPHY & RESET --- */
+        :root {
+            --primary-blue: #007AFF;
+            --sidebar-start: #1c4fd6;
+            --sidebar-end: #0f2c85;
+            
+            /* Light Mode Defaults */
+            --bg-body: #F5F5F7;
+            --bg-card: #FFFFFF;
+            --bg-glass: rgba(255, 255, 255, 0.7);
+            --bg-input: #FFFFFF;
+            --text-main: #1D1D1F;
+            --text-secondary: #6B7280;
+            --border-color: #E5E7EB;
+            --border-glass: rgba(255, 255, 255, 0.5);
+            --shadow-color: rgba(0, 0, 0, 0.05);
+            --nav-bg: rgba(229, 231, 235, 0.6);
+            --nav-btn-active-bg: #FFFFFF;
+            --nav-btn-active-text: #111827;
+            --nav-btn-text: #6B7280;
+            --bot-bg: #FFFFFF;
+            --user-bg: linear-gradient(135deg, #007AFF, #0055b3);
+            --user-text: #FFFFFF;
+        }
+
+        body.dark-mode {
+            /* Dark Mode Overrides */
+            --bg-body: #050505;
+            --bg-card: #1C1C1E;
+            --bg-glass: rgba(28, 28, 30, 0.75);
+            --bg-input: #2C2C2E;
+            --text-main: #F5F5F7;
+            --text-secondary: #A1A1A6;
+            --border-color: #38383A;
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --nav-bg: rgba(255, 255, 255, 0.1);
+            --nav-btn-active-bg: #636366;
+            --nav-btn-active-text: #FFFFFF;
+            --nav-btn-text: #AEAEB2;
+            --bot-bg: #2C2C2E;
+            --user-bg: linear-gradient(135deg, #0A84FF, #0055b3);
+            --user-text: #FFFFFF;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* --- UTILITIES --- */
+        .theme-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        
+        .theme-text-main { color: var(--text-main); }
+        .theme-text-sub { color: var(--text-secondary); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #C1C1C5; border-radius: 10px; }
+        body.dark-mode ::-webkit-scrollbar-thumb { background: #48484A; }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: var(--bg-glass);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 4px 6px -1px var(--shadow-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* Sidebar Gradient */
+        .sidebar-gradient {
+            background: linear-gradient(170deg, var(--sidebar-start) 0%, var(--sidebar-end) 100%);
+        }
+        
+        /* Interactive Cards */
+        .hover-card {
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .hover-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
+        }
+        body.dark-mode .hover-card:hover {
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Standard Inputs */
+        .input-apple {
+            transition: all 0.2s ease;
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            color: var(--text-main);
+        }
+        .input-apple:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.15);
+        }
+        .input-apple::placeholder { color: var(--text-secondary); }
+
+        /* OLD DESIGN SPECIFIC INPUTS (Blue Outline Style) */
+        .input-design-old {
+            border: 1px solid #BFDBFE; /* Blue-200 */
+            background-color: #F8FAFC; /* Slate-50 */
+            color: #1E3A8A; /* Blue-900 */
+            border-radius: 12px; /* Slightly refined rounded corners */
+            transition: all 0.2s;
+        }
+        body.dark-mode .input-design-old {
+            border-color: #3b82f6;
+            background-color: #1e293b;
+            color: #e2e8f0;
+        }
+        .input-design-old:focus {
+            outline: none;
+            border-color: #2563EB;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+            background-color: white;
+        }
+        body.dark-mode .input-design-old:focus {
+            background-color: #0f172a;
+        }
+        .label-design-old {
+            color: #1E40AF; /* Blue-800 */
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            display: block;
+            padding-left: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+        body.dark-mode .label-design-old { color: #93C5FD; }
+
+        /* Navbar Buttons */
+        .nav-container {
+            background-color: var(--nav-bg);
+            border: 1px solid var(--border-glass);
+        }
+        .nav-btn { color: var(--nav-btn-text); }
+        .nav-btn.active {
+            background-color: var(--nav-btn-active-bg);
+            color: var(--nav-btn-active-text);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Toast Notification */
+        #toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            background: rgba(30, 30, 35, 0.95);
+            color: white;
+            padding: 14px 24px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.success i { color: #4ADE80; }
+        
+        /* Dark mode overrides */
+        body.dark-mode .sidebar-border-t { border-color: rgba(255,255,255,0.1); }
+        
+        /* Login Page Specifics */
+        .login-enter-active {
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .login-exit-active {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+        .app-enter {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        .app-enter-active {
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Notification Dropdown */
+        .notification-dropdown {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            width: 320px;
+            z-index: 50;
+            transform-origin: top right;
+            transform: scale(0.95);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .notification-dropdown.active {
+            transform: scale(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Recording Animation */
+        .recording-pulse {
+            width: 12px;
+            height: 12px;
+            background-color: #EF4444;
+            border-radius: 50%;
+            animation: record-pulse 1s infinite;
+        }
+        @keyframes record-pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Verification Steps Animation */
+        .step-item {
+            opacity: 0.5;
+            transition: all 0.3s ease;
+        }
+        .step-item.active {
+            opacity: 1;
+            font-weight: 600;
+            transform: translateX(4px);
+        }
+        .step-item.done {
+            opacity: 0.8;
+            color: #10B981; /* Green */
+        }
+        .step-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+        .step-item.active .step-check {
+            border-color: #3B82F6;
+            animation: spin-pulse 1s infinite;
+        }
+        .step-item.done .step-check {
+            border-color: #10B981;
+            background: #10B981;
+            color: white;
+        }
+        
+        @keyframes spin-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+
+        /* Credential Card Styling */
+        .credential-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+        body.dark-mode .credential-card {
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        /* Editable Profile Inputs */
+        .profile-input {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 4px 8px;
+            color: inherit;
+            font-size: inherit;
+            font-weight: inherit;
+        }
+        .profile-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            background: var(--bg-input);
+        }
+
+        /* --- CHATBOT STYLES --- */
+        #chatbot-container {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 360px;
+            height: 550px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transform-origin: bottom right;
+            transform: scale(0);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+        }
+        #chatbot-container.open {
+            transform: scale(1);
+            opacity: 1;
+        }
+        /* IMPORTANT: Hidden by default via CSS */
+        #chatbot-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #007AFF, #5856D6);
+            color: white;
+            display: none; /* Initially hidden */
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 8px 20px rgba(0,122,255,0.4);
+            cursor: pointer;
+            z-index: 101;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        #chatbot-toggle.visible {
+            display: flex; /* Show only when 'visible' class is added */
+        }
+        #chatbot-toggle:hover {
+            transform: scale(1.1);
+        }
+        #chatbot-toggle.open {
+            transform: rotate(45deg);
+        }
+        
+        /* Cooler Message Bubbles */
+        .chat-message {
+            max-width: 85%;
+            padding: 10px 16px;
+            border-radius: 18px;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            position: relative;
+            animation: messagePop 0.3s ease-out forwards;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        @keyframes messagePop {
+            from { opacity: 0; transform: translateY(10px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .chat-message.bot {
+            background-color: var(--bot-bg);
+            color: var(--text-main);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+        .chat-message.user {
+            background: var(--user-bg);
+            color: var(--user-text);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 4px 10px rgba(0,122,255,0.2);
+        }
+        
+        /* Markdown Styles within Chat */
+        .chat-message.bot strong { font-weight: 700; color: #007AFF; }
+        .chat-message.bot ul { list-style-type: disc; margin-left: 20px; margin-top: 5px; }
+        .chat-message.bot li { margin-bottom: 4px; }
+        .chat-message.bot p { margin-bottom: 8px; }
+        .chat-message.bot p:last-child { margin-bottom: 0; }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background-color: #9CA3AF;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+    </style>
+</head>
+<body id="body-root" class="h-screen w-screen overflow-hidden flex selection:bg-blue-500 selection:text-white relative">
+
+    <!-- Ambient Background Blobs (Global) -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="ambient-blob blob-1"></div>
+        <div class="ambient-blob blob-2"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- CHATBOT UI -->
+    <div id="chatbot-toggle" onclick="toggleChatbot()">
+        <i class="fa-solid fa-comment-dots"></i>
+    </div>
+
+    <div id="chatbot-container" class="theme-card rounded-[24px] overflow-hidden flex flex-col glass-panel border border-white/20 dark:border-white/10">
+        <!-- Chat Header -->
+        <div class="p-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between shrink-0 shadow-md z-10">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-base border border-white/30 shadow-inner">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-sm tracking-wide">Career Assistant</h4>
+                    <span class="text-[10px] opacity-90 flex items-center gap-1.5 font-medium bg-white/10 px-2 py-0.5 rounded-full w-max"><span class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span> Online</span>
+                </div>
+            </div>
+            <button onclick="toggleChatbot()" class="opacity-70 hover:opacity-100 transition w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10"><i class="fa-solid fa-chevron-down"></i></button>
+        </div>
+
+        <!-- Chat History -->
+        <div id="chat-history" class="flex-1 overflow-y-auto p-4 flex flex-col gap-2 custom-scrollbar bg-white/50 dark:bg-[#1C1C1E]/50 backdrop-blur-sm">
+            <!-- Messages will be injected here -->
+        </div>
+
+        <!-- Chat Input -->
+        <div class="p-3 border-t border-gray-200 dark:border-white/10 bg-white dark:bg-[#1C1C1E] shrink-0">
+            <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
+                <input id="chat-input" type="text" class="flex-1 h-10 px-4 rounded-full bg-gray-100 dark:bg-white/5 border border-transparent focus:border-blue-500 dark:focus:border-blue-500 text-sm theme-text-main focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition shadow-inner" placeholder="Ask about jobs or skills...">
+                <button type="submit" class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-center hover:shadow-lg hover:scale-105 transition transform active:scale-95">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- INDEX DETAILS MODAL -->
+    <div id="index-details-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-black/60 backdrop-blur-md hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white dark:bg-[#1C1C1E] rounded-[40px] p-0 max-w-2xl w-full shadow-2xl transform scale-95 transition-transform duration-300 border border-white/20 dark:border-white/10 relative overflow-hidden flex flex-col">
+            
+            <!-- Modal Header -->
+            <div class="px-8 pt-8 pb-4 flex justify-between items-center relative z-10">
+                <div>
+                    <h3 class="text-2xl font-bold theme-text-main">Skills Index DNA</h3>
+                    <p class="text-xs theme-text-sub mt-1">Detailed breakdown of your professional profile.</p>
+                </div>
+                <button onclick="closeIndexDetails()" class="w-10 h-10 rounded-full bg-gray-100 dark:bg-white/10 flex items-center justify-center text-gray-500 hover:text-red-500 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content Grid -->
+            <div class="flex-1 overflow-y-auto custom-scrollbar px-8 pb-8">
+                
+                <!-- Main Stats Row -->
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <!-- Current Score Card -->
+                    <div class="p-6 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl text-white shadow-lg shadow-blue-500/20 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-10 -mt-10 blur-2xl group-hover:bg-white/20 transition duration-700"></div>
+                        <span class="text-xs font-bold uppercase tracking-wider opacity-80">Current Score</span>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span class="text-5xl font-bold tracking-tighter">76.00</span>
+                            <span class="text-sm bg-white/20 px-2 py-0.5 rounded-full"><i class="fa-solid fa-arrow-trend-up"></i> +2.4%</span>
+                        </div>
+                        <p class="text-[10px] mt-2 opacity-70">Top 15% in your region</p>
+                    </div>
+
+                    <!-- Potential Card -->
+                    <div class="p-6 bg-white dark:bg-white/5 border border-gray-100 dark:border-white/10 rounded-3xl relative overflow-hidden group">
+                        <div class="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-pink-500/5 opacity-0 group-hover:opacity-100 transition duration-500"></div>
+                        <span class="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">Projected Potential</span>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span class="text-5xl font-bold theme-text-main tracking-tighter">85.00</span>
+                        </div>
+                        <p class="text-[10px] theme-text-sub mt-2">Achievable within 3 months</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-8">
+                    <!-- Radar Chart Section -->
+                    <div class="w-full md:w-1/2 flex flex-col items-center justify-center relative">
+                        <div class="w-64 h-64 relative">
+                            <!-- Background Glow for Chart -->
+                            <div class="absolute inset-0 bg-blue-500/10 rounded-full blur-3xl"></div>
+                            <canvas id="skillsRadarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Skill List Section -->
+                    <div class="w-full md:w-1/2 space-y-5">
+                        <h4 class="text-sm font-bold theme-text-main uppercase tracking-wider mb-2">Top Categories</h4>
+                        
+                        <!-- Skill Item 1 -->
+                        <div class="group">
+                            <div class="flex justify-between items-end mb-1">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 rounded-md bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center text-xs">
+                                        <i class="fa-solid fa-pen-nib"></i>
+                                    </div>
+                                    <span class="text-sm font-semibold theme-text-main">Design & Prototyping</span>
+                                </div>
+                                <span class="text-sm font-bold text-blue-600">90%</span>
+                            </div>
+                            <div class="w-full bg-gray-100 dark:bg-white/10 rounded-full h-2 overflow-hidden">
+                                <div class="bg-blue-600 h-full rounded-full w-[90%] shadow-[0_0_10px_rgba(37,99,235,0.5)]"></div>
+                            </div>
+                        </div>
+
+                        <!-- Skill Item 2 -->
+                        <div class="group">
+                            <div class="flex justify-between items-end mb-1">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 rounded-md bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 flex items-center justify-center text-xs">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                    </div>
+                                    <span class="text-sm font-semibold theme-text-main">User Research</span>
+                                </div>
+                                <span class="text-sm font-bold text-indigo-600">82%</span>
+                            </div>
+                            <div class="w-full bg-gray-100 dark:bg-white/10 rounded-full h-2 overflow-hidden">
+                                <div class="bg-indigo-600 h-full rounded-full w-[82%] shadow-[0_0_10px_rgba(79,70,229,0.5)]"></div>
+                            </div>
+                        </div>
+
+                        <!-- Skill Item 3 -->
+                        <div class="group">
+                            <div class="flex justify-between items-end mb-1">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 rounded-md bg-purple-100 dark:bg-purple-900/30 text-purple-600 flex items-center justify-center text-xs">
+                                        <i class="fa-solid fa-users"></i>
+                                    </div>
+                                    <span class="text-sm font-semibold theme-text-main">Leadership</span>
+                                </div>
+                                <span class="text-sm font-bold text-purple-600">65%</span>
+                            </div>
+                            <div class="w-full bg-gray-100 dark:bg-white/10 rounded-full h-2 overflow-hidden">
+                                <div class="bg-purple-600 h-full rounded-full w-[65%] shadow-[0_0_10px_rgba(147,51,234,0.5)]"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Skill Item 4 -->
+                        <div class="group">
+                            <div class="flex justify-between items-end mb-1">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 rounded-md bg-pink-100 dark:bg-pink-900/30 text-pink-600 flex items-center justify-center text-xs">
+                                        <i class="fa-solid fa-code"></i>
+                                    </div>
+                                    <span class="text-sm font-semibold theme-text-main">Technical</span>
+                                </div>
+                                <span class="text-sm font-bold text-pink-600">45%</span>
+                            </div>
+                            <div class="w-full bg-gray-100 dark:bg-white/10 rounded-full h-2 overflow-hidden">
+                                <div class="bg-pink-500 h-full rounded-full w-[45%] shadow-[0_0_10px_rgba(236,72,153,0.5)]"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SYNC QR MODAL -->
+    <div id="sync-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-black/40 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white dark:bg-[#1C1C1E] rounded-[32px] p-8 max-w-sm w-full shadow-2xl transform scale-95 transition-transform duration-300 border border-white/20 dark:border-white/10">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-mobile-screen-button text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold theme-text-main mb-2">Sync to Mobile</h3>
+                <p class="text-sm theme-text-sub mb-6">Scan this QR code with your Skills Passport app to sync your data instantly.</p>
+                
+                <div class="bg-white p-4 rounded-xl shadow-inner border border-gray-100 dark:border-gray-800 mx-auto w-max mb-6">
+                    <!-- Placeholder QR -->
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=SkillsPassportSyncV1&color=007AFF" alt="Sync QR Code" class="w-40 h-40">
+                </div>
+                
+                <button onclick="closeSyncModal()" class="w-full py-3 bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/20 theme-text-main font-semibold rounded-xl transition">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPLICATION VERIFICATION MODAL -->
+    <div id="verification-modal" class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md hidden opacity-0 transition-opacity duration-500">
+        <div class="bg-white dark:bg-[#1C1C1E] rounded-[40px] p-8 md:p-10 max-w-lg w-full shadow-2xl transform scale-95 transition-transform duration-500 border border-white/20 dark:border-white/10 relative overflow-hidden flex flex-col min-h-[500px]">
+            
+            <!-- Close Button -->
+            <button onclick="closeVerificationModal()" id="verify-close-btn" class="absolute top-6 right-6 text-gray-400 hover:text-gray-600 dark:hover:text-white transition z-20 hidden">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+
+            <!-- DYNAMIC CONTENT CONTAINER -->
+            <div id="verification-content" class="flex-1 flex flex-col justify-center">
+                <!-- Content injected via JS -->
+            </div>
+
+        </div>
+    </div>
+
+    <!-- LOGIN PAGE VIEW -->
+    <section id="login-view" class="fixed inset-0 z-50 flex items-center justify-center p-6 login-enter-active">
+        <div class="w-full max-w-[420px] bg-white/70 dark:bg-[#1C1C1E]/70 backdrop-blur-2xl rounded-[40px] shadow-2xl border border-white/40 dark:border-white/10 p-10 relative overflow-hidden animate-fade-in">
+            <div class="flex flex-col items-center mb-10 text-center">
+                <div class="w-20 h-20 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl shadow-lg flex items-center justify-center mb-6 transform hover:scale-105 transition duration-500">
+                    <i class="fa-solid fa-layer-group text-3xl text-white"></i>
+                </div>
+                <h1 class="text-3xl font-bold theme-text-main tracking-tight mb-2">Skill Passport</h1>
+                <p class="theme-text-sub text-sm font-medium">Your career. Your data. Verified & Ready.</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div class="space-y-3">
+                    <button type="button" class="w-full h-12 rounded-2xl bg-white dark:bg-white/10 border border-gray-200 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/20 transition flex items-center justify-center gap-3 text-sm font-semibold theme-text-main group">
+                        <i class="fa-brands fa-google text-lg group-hover:scale-110 transition"></i> Continue with Google
+                    </button>
+                    <button type="button" class="w-full h-12 rounded-2xl bg-white dark:bg-white/10 border border-gray-200 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/20 transition flex items-center justify-center gap-3 text-sm font-semibold theme-text-main group">
+                        <i class="fa-brands fa-apple text-lg group-hover:scale-110 transition"></i> Continue with Apple
+                    </button>
+                </div>
+                <div class="relative flex items-center py-2">
+                    <div class="flex-grow border-t border-gray-300/50 dark:border-gray-600/50"></div>
+                    <span class="flex-shrink-0 mx-4 theme-text-sub text-[10px] uppercase font-bold tracking-wider">Or continue with email</span>
+                    <div class="flex-grow border-t border-gray-300/50 dark:border-gray-600/50"></div>
+                </div>
+                <div class="space-y-3">
+                    <div class="relative group">
+                        <i class="fa-regular fa-envelope absolute left-4 top-1/2 -translate-y-1/2 theme-text-sub group-focus-within:text-blue-500 transition"></i>
+                        <input type="email" value="alya.doe@gmail.com" class="w-full h-12 pl-11 pr-4 rounded-2xl input-apple text-sm font-medium" placeholder="Email address" required>
+                    </div>
+                    <div class="relative group">
+                        <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 theme-text-sub group-focus-within:text-blue-500 transition"></i>
+                        <input type="password" value="password123" class="w-full h-12 pl-11 pr-4 rounded-2xl input-apple text-sm font-medium" placeholder="Password" required>
+                    </div>
+                </div>
+                <button type="submit" id="login-btn" class="w-full h-14 mt-4 rounded-2xl bg-[#007AFF] hover:bg-[#0062CC] text-white font-bold text-base shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 transition-all transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2">
+                    <span>Start Journey</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+            <p class="text-center mt-6 text-xs theme-text-sub">Don't have an account? <a href="#" class="text-blue-500 font-semibold hover:underline">Sign up</a></p>
+        </div>
+    </section>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app-container" class="flex h-full w-full relative z-10 hidden app-enter">
+        
+        <!-- LEFT SIDEBAR -->
+        <aside class="w-72 h-full sidebar-gradient text-white flex flex-col justify-between shadow-2xl z-30 shrink-0 relative overflow-hidden">
+            <div class="absolute inset-0 opacity-[0.05]" style="background-image: url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E');"></div>
+
+            <div class="p-6 pb-4 relative z-10 overflow-y-auto custom-scrollbar">
+                <!-- Header -->
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="w-9 h-9 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-lg">
+                        <i class="fa-solid fa-layer-group text-lg text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base leading-tight tracking-wide">Skills<br>Passport</h1>
+                    </div>
+                </div>
+                <!-- Profile Link -->
+                <div onclick="switchTab('profile')" class="flex items-center gap-3 mb-6 cursor-pointer hover:bg-white/10 p-2 -mx-2 rounded-xl transition">
+                    <div class="relative group">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-gray-100 to-gray-300 text-blue-600 flex items-center justify-center text-lg border-[3px] border-white/10 shadow-lg overflow-hidden transition transform group-hover:scale-105">
+                            <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Alya" alt="Profile" class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-400 border-2 border-[#153590] rounded-full"></div>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-base tracking-tight">Alya Doe</h2>
+                        <span class="inline-block px-1.5 py-[1px] rounded bg-white/10 border border-white/10 text-[9px] font-semibold tracking-wide uppercase mb-0.5 text-blue-100">UX/UI Designer</span>
+                        <p class="text-[10px] opacity-70 flex items-center gap-1"><i class="fa-solid fa-location-dot text-[9px]"></i> Jakarta, ID</p>
+                    </div>
+                </div>
+                <!-- Contact -->
+                <div class="space-y-2 mb-8 text-[10px] font-medium opacity-70 pl-1 tracking-wide">
+                    <div class="flex items-center gap-3 hover:opacity-100 transition cursor-default">
+                        <i class="fa-solid fa-phone text-[9px]"></i> (021) 478-825-464
+                    </div>
+                    <div class="flex items-center gap-3 hover:opacity-100 transition cursor-default">
+                        <i class="fa-solid fa-envelope text-[9px]"></i> alya.doe@gmail.com
+                    </div>
+                </div>
+                <!-- Stats -->
+                <div class="mb-6">
+                    <h3 class="text-[9px] uppercase tracking-widest font-bold opacity-50 mb-3">Top Skills</h3>
+                    <div class="space-y-3 text-xs">
+                        <div class="relative group">
+                            <div class="flex justify-between mb-1">
+                                <span class="opacity-90">Wireframing</span>
+                                <span class="font-bold">80%</span>
+                            </div>
+                            <div class="w-full bg-white/10 rounded-full h-1 overflow-hidden">
+                                <div class="bg-blue-300 h-1 rounded-full w-[80%]"></div>
+                            </div>
+                        </div>
+                        <div class="relative group">
+                            <div class="flex justify-between mb-1">
+                                <span class="opacity-90">Adobe Illustrator</span>
+                                <span class="font-bold">75%</span>
+                            </div>
+                            <div class="w-full bg-white/10 rounded-full h-1 overflow-hidden">
+                                <div class="bg-blue-300 h-1 rounded-full w-[75%]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 bg-black/20 backdrop-blur-xl mt-auto border-t border-white/5 relative z-10 sidebar-border-t flex flex-col items-center justify-center text-center">
+                <div class="text-5xl font-bold tracking-tighter leading-none text-white mb-2">76<span class="text-2xl opacity-60">%</span></div>
+                <button class="text-[10px] bg-white/20 hover:bg-white/30 text-white px-3 py-1 rounded-full transition">Share Profile</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 flex flex-col h-full overflow-hidden relative transition-colors duration-300">
+            
+            <!-- Navbar -->
+            <header class="h-16 px-6 flex items-center justify-between glass-panel sticky top-0 z-20 shrink-0">
+                <nav class="flex space-x-1 nav-container p-1 rounded-xl">
+                    <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-btn active px-4 py-1.5 rounded-lg text-xs font-semibold transition-all">Dashboard</button>
+                    <button onclick="switchTab('my-credentials')" id="tab-my-credentials" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-medium transition-all">My Credentials</button>
+                    <button onclick="switchTab('jobs')" id="tab-jobs" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-medium transition-all">Jobs</button>
+                </nav>
+
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleTheme()" id="theme-btn" class="w-8 h-8 rounded-full theme-card flex items-center justify-center theme-text-sub hover:text-yellow-500 hover:border-yellow-200 transition shadow-sm group text-sm">
+                        <i class="fa-solid fa-sun group-hover:rotate-45 transition-transform duration-500"></i>
+                    </button>
+                    <div class="relative group">
+                        <input type="text" placeholder="Search..." class="pl-9 pr-3 py-1.5 input-apple rounded-full text-xs w-40 focus:w-56 transition-all focus:ring-4 focus:ring-blue-100/20">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 theme-text-sub group-focus-within:text-blue-500 transition-colors text-[10px]"></i>
+                    </div>
+                    <div class="relative">
+                        <button onclick="toggleNotifications()" class="w-8 h-8 rounded-full theme-card flex items-center justify-center theme-text-sub hover:text-blue-600 hover:border-blue-200 shadow-sm transition relative z-20 text-sm">
+                            <i class="fa-regular fa-bell"></i>
+                            <span id="notif-badge" class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full border border-white"></span>
+                        </button>
+                        <!-- Notifications dropdown code same as before -->
+                        <div id="notification-dropdown" class="notification-dropdown glass-panel rounded-2xl p-4 shadow-xl border border-white/20">
+                             <!-- ... content ... -->
+                            <div class="flex justify-between items-center mb-4 pb-2 border-b border-gray-100 dark:border-gray-700">
+                                <h3 class="text-sm font-bold theme-text-main">Notifications</h3>
+                                <button onclick="clearNotifications()" class="text-xs text-blue-500 hover:underline">Clear All</button>
+                            </div>
+                            <div id="notification-list" class="space-y-3">
+                                <div class="flex gap-3 items-start group cursor-pointer hover:bg-gray-50 dark:hover:bg-white/5 p-2 rounded-lg transition">
+                                    <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5"><i class="fa-solid fa-briefcase text-xs"></i></div>
+                                    <div>
+                                        <p class="text-xs font-semibold theme-text-main leading-tight">New Job Match</p>
+                                        <p class="text-[10px] theme-text-sub mt-0.5">Product Designer at Apple matches 92% of your skills.</p>
+                                        <span class="text-[9px] text-gray-400 mt-1 block">2 mins ago</span>
+                                    </div>
+                                    <div class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-2 shrink-0"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Scrollable Content Area -->
+            <div id="content-area" class="flex-1 overflow-y-auto px-6 py-6 scroll-smooth pb-24">
+
+                <!-- DASHBOARD VIEW -->
+                <section id="view-dashboard" class="animate-fade-in max-w-5xl mx-auto w-full">
+                     <!-- Greeting -->
+                     <div class="mb-8">
+                        <h1 class="text-3xl font-bold theme-text-main leading-tight tracking-tight">Hello, <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Alya Doe!</span></h1>
+                    </div>
+                    <!-- Main Hero Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+                        <!-- Skills Index Card -->
+                        <div class="lg:col-span-4 bg-gradient-to-br from-[#2563EB] to-[#4F46E5] rounded-[24px] p-6 text-white shadow-xl shadow-blue-500/20 flex flex-col justify-between hover-card relative overflow-hidden group min-h-[260px]">
+                            <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl group-hover:bg-white/20 transition-all duration-700"></div>
+                            <div class="absolute bottom-0 left-0 w-48 h-48 bg-indigo-500/30 rounded-full -ml-10 -mb-10 blur-3xl"></div>
+                            <div class="flex justify-between items-start z-10">
+                                <div>
+                                    <h3 class="font-semibold text-base opacity-90">Current Index</h3>
+                                    <div class="text-[10px] font-medium uppercase tracking-wider opacity-60 mt-1">Updated Today</div>
+                                </div>
+                                <button onclick="openIndexDetails()" class="text-[10px] bg-white/10 hover:bg-white/20 px-3 py-1 rounded-full transition backdrop-blur-md border border-white/10">Details</button>
+                            </div>
+                            <div class="mt-6 z-10">
+                                <span class="bg-[#FCD34D] text-[#78350F] text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wide shadow-sm">UX/UI Designer</span>
+                                <div class="text-6xl font-bold mt-2 tracking-tighter leading-[0.9]">76.00</div>
+                                <div class="text-xs opacity-70 mt-2 font-light">Top 15% of peers in your region.</div>
+                            </div>
+                        </div>
+                        <!-- Growth Tracker -->
+                        <div class="lg:col-span-8 theme-card rounded-[24px] p-6 hover-card relative overflow-hidden">
+                            <div class="flex justify-between items-center mb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-blue-50/10 flex items-center justify-center text-blue-600 border border-blue-500/20">
+                                        <i class="fa-solid fa-chart-line"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold theme-text-main text-base">Growth Tracker</h3>
+                                        <p class="text-[10px] theme-text-sub">Past 6 months performance</p>
+                                    </div>
+                                </div>
+                                <select class="text-[10px] font-semibold input-apple rounded-lg px-2 py-1 cursor-pointer">
+                                    <option>This Year</option>
+                                    <option>Last Year</option>
+                                </select>
+                            </div>
+                            <div class="flex gap-6 h-48">
+                                <div class="w-24 flex flex-col justify-end pb-2 shrink-0">
+                                    <div class="flex items-end justify-between gap-1 h-28">
+                                        <!-- Leaderboard Items -->
+                                        <div class="w-1/3 flex flex-col items-center gap-1 group">
+                                            <div class="w-6 h-6 rounded-full bg-gray-100 overflow-hidden border border-white shadow-sm"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Lauren" alt=""></div>
+                                            <div class="w-full bg-indigo-200 h-10 rounded-t-md transition-all relative"><div class="absolute -top-3 left-1/2 -translate-x-1/2 text-[9px] font-bold text-indigo-400">3</div></div>
+                                        </div>
+                                        <div class="w-1/3 flex flex-col items-center gap-1 group">
+                                            <div class="w-8 h-8 rounded-full bg-gray-100 overflow-hidden border border-white shadow-md z-10"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Andrew" alt=""></div>
+                                            <div class="w-full bg-indigo-500 h-20 rounded-t-md transition-all relative"><div class="absolute -top-3 left-1/2 -translate-x-1/2 text-[9px] font-bold text-indigo-600">1</div></div>
+                                        </div>
+                                        <div class="w-1/3 flex flex-col items-center gap-1 group">
+                                            <div class="w-6 h-6 rounded-full bg-gray-100 overflow-hidden border border-white shadow-sm"><img src="https://api.dicebear.com/7.x/notionists/svg?seed=Alya" alt=""></div>
+                                            <div class="w-full bg-indigo-300 h-14 rounded-t-md transition-all relative"><div class="absolute -top-3 left-1/2 -translate-x-1/2 text-[9px] font-bold text-indigo-500">2</div></div>
+                                        </div>
+                                    </div>
+                                    <div class="text-[9px] text-center theme-text-sub mt-1 font-medium uppercase tracking-wide">Team Rank</div>
+                                </div>
+                                <div class="flex-1 relative border-l border-gray-200/50 pl-6">
+                                    <canvas id="growthChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommended Certifications (Bottom) -->
+                    <div class="mb-8">
+                        <div class="flex justify-between items-end mb-4">
+                            <div>
+                                <h3 class="font-bold theme-text-main text-base">Recommended Certifications</h3>
+                                <p class="text-[11px] theme-text-sub mt-0.5">Earn these to boost your index and unlock higher-paying roles.</p>
+                            </div>
+                            <button class="text-[11px] text-blue-600 dark:text-blue-400 font-semibold hover:underline">View All</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <!-- Card 1 -->
+                            <div class="p-1 rounded-[20px] bg-gradient-to-b from-blue-400/20 to-transparent hover:scale-[1.02] transition-transform duration-300 group cursor-pointer relative">
+                                <div class="absolute inset-0 bg-blue-500/10 blur-xl rounded-[20px] opacity-0 group-hover:opacity-100 transition duration-500"></div>
+                                <div class="bg-white dark:bg-[#1C1C1E] p-5 rounded-[18px] h-full flex flex-col relative z-10 border border-blue-100 dark:border-white/5">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div class="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center text-lg">
+                                            <i class="fa-brands fa-meta"></i>
+                                        </div>
+                                        <span class="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-[9px] font-bold px-2 py-0.5 rounded-full">+12 Points</span>
+                                    </div>
+                                    <h4 class="font-bold theme-text-main text-xs mb-1">Meta Front-End Developer</h4>
+                                    <p class="text-[10px] theme-text-sub mb-3">Master React, accessible UI, and testing.</p>
+                                    <div class="mt-auto pt-3 border-t border-gray-100 dark:border-white/5 flex justify-between items-center">
+                                        <span class="text-[9px] font-semibold text-orange-500"><i class="fa-solid fa-fire mr-1"></i> High Demand</span>
+                                        <button onclick="enrollCert(this)" class="w-6 h-6 rounded-full bg-blue-50 dark:bg-white/10 text-blue-600 flex items-center justify-center hover:bg-blue-600 hover:text-white transition">
+                                            <i class="fa-solid fa-plus text-[10px]"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Card 2 -->
+                            <div class="p-1 rounded-[20px] bg-gradient-to-b from-purple-400/20 to-transparent hover:scale-[1.02] transition-transform duration-300 group cursor-pointer relative">
+                                <div class="absolute inset-0 bg-purple-500/10 blur-xl rounded-[20px] opacity-0 group-hover:opacity-100 transition duration-500"></div>
+                                <div class="bg-white dark:bg-[#1C1C1E] p-5 rounded-[18px] h-full flex flex-col relative z-10 border border-purple-100 dark:border-white/5">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/30 text-purple-600 flex items-center justify-center text-lg">
+                                            <i class="fa-brands fa-google"></i>
+                                        </div>
+                                        <span class="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-[9px] font-bold px-2 py-0.5 rounded-full">+8 Points</span>
+                                    </div>
+                                    <h4 class="font-bold theme-text-main text-xs mb-1">Google Data Analytics</h4>
+                                    <p class="text-[10px] theme-text-sub mb-3">Learn data cleaning, analysis, and visualization.</p>
+                                    <div class="mt-auto pt-3 border-t border-gray-100 dark:border-white/5 flex justify-between items-center">
+                                        <span class="text-[9px] font-semibold text-purple-500"><i class="fa-solid fa-briefcase mr-1"></i> Job Ready</span>
+                                        <button onclick="enrollCert(this)" class="w-6 h-6 rounded-full bg-purple-50 dark:bg-white/10 text-purple-600 flex items-center justify-center hover:bg-purple-600 hover:text-white transition">
+                                            <i class="fa-solid fa-plus text-[10px]"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 3 -->
+                            <div class="p-1 rounded-[20px] bg-gradient-to-b from-indigo-400/20 to-transparent hover:scale-[1.02] transition-transform duration-300 group cursor-pointer relative">
+                                <div class="absolute inset-0 bg-indigo-500/10 blur-xl rounded-[20px] opacity-0 group-hover:opacity-100 transition duration-500"></div>
+                                <div class="bg-white dark:bg-[#1C1C1E] p-5 rounded-[18px] h-full flex flex-col relative z-10 border border-indigo-100 dark:border-white/5">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 flex items-center justify-center text-lg">
+                                            <i class="fa-brands fa-aws"></i>
+                                        </div>
+                                        <span class="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-[9px] font-bold px-2 py-0.5 rounded-full">+15 Points</span>
+                                    </div>
+                                    <h4 class="font-bold theme-text-main text-xs mb-1">AWS Certified Cloud Practitioner</h4>
+                                    <p class="text-[10px] theme-text-sub mb-3">Understand core AWS services and uses.</p>
+                                    <div class="mt-auto pt-3 border-t border-gray-100 dark:border-white/5 flex justify-between items-center">
+                                        <span class="text-[9px] font-semibold text-indigo-500"><i class="fa-solid fa-layer-group mr-1"></i> Tech Boost</span>
+                                        <button onclick="enrollCert(this)" class="w-6 h-6 rounded-full bg-indigo-50 dark:bg-white/10 text-indigo-600 flex items-center justify-center hover:bg-indigo-600 hover:text-white transition">
+                                            <i class="fa-solid fa-plus text-[10px]"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MY CREDENTIALS VIEW -->
+                <section id="view-my-credentials" class="hidden animate-fade-in max-w-6xl mx-auto w-full">
+                    <div class="mb-8 flex items-end justify-between">
+                        <div>
+                            <h2 class="text-3xl font-bold theme-text-main tracking-tight">My Credentials</h2>
+                            <p class="theme-text-sub mt-1">Manage and view your verified credentials.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="px-4 py-2 theme-card rounded-lg text-sm font-medium theme-text-sub hover:border-blue-300 hover:text-blue-600 transition"><i class="fa-solid fa-sort mr-2"></i>Sort</button>
+                            <button class="px-4 py-2 theme-card rounded-lg text-sm font-medium theme-text-sub hover:border-blue-300 hover:text-blue-600 transition"><i class="fa-solid fa-filter mr-2"></i>Filter</button>
+                            <button onclick="switchTab('add-credential')" class="px-5 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold shadow-md hover:bg-blue-700 transition transform hover:-translate-y-0.5"><i class="fa-solid fa-plus mr-2"></i>Add New</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Credential Card 1 -->
+                        <div class="theme-card credential-card rounded-[24px] p-6 hover-card relative group">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="w-12 h-12 bg-white rounded-xl shadow-md flex items-center justify-center p-2">
+                                    <i class="fa-brands fa-google text-2xl"></i>
+                                </div>
+                                <span class="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider flex items-center gap-1">
+                                    <i class="fa-solid fa-check-circle"></i> Verified
+                                </span>
+                            </div>
+                            <h3 class="font-bold theme-text-main text-lg leading-tight mb-2">Google UX Design Professional Certificate</h3>
+                            <p class="text-xs theme-text-sub mb-6">Coursera • Issued Jan 2023</p>
+                            
+                            <div class="flex items-center justify-between mt-auto">
+                                <span class="text-xs font-mono text-gray-400">ID: G-UX-2023-88</span>
+                                <button class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-500 hover:bg-blue-100 hover:text-blue-600 transition">
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Credential Card 2 -->
+                        <div class="theme-card credential-card rounded-[24px] p-6 hover-card relative group">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="w-12 h-12 bg-indigo-600 rounded-xl shadow-md flex items-center justify-center p-2 text-white">
+                                    <i class="fa-solid fa-graduation-cap text-2xl"></i>
+                                </div>
+                                <span class="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider flex items-center gap-1">
+                                    <i class="fa-solid fa-check-circle"></i> Verified
+                                </span>
+                            </div>
+                            <h3 class="font-bold theme-text-main text-lg leading-tight mb-2">Bachelor of Digital Product Innovation</h3>
+                            <p class="text-xs theme-text-sub mb-6">Jakarta Institute of Arts • 2019</p>
+                            
+                            <div class="flex items-center justify-between mt-auto">
+                                <span class="text-xs font-mono text-gray-400">ID: JIA-BDPI-19</span>
+                                <button class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-500 hover:bg-blue-100 hover:text-blue-600 transition">
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Credential Card 3 -->
+                        <div class="theme-card credential-card rounded-[24px] p-6 hover-card relative group">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="w-12 h-12 bg-[#00A4EF] rounded-xl shadow-md flex items-center justify-center p-2 text-white">
+                                    <i class="fa-brands fa-microsoft text-2xl"></i>
+                                </div>
+                                <span class="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider flex items-center gap-1">
+                                    <i class="fa-solid fa-clock"></i> Pending
+                                </span>
+                            </div>
+                            <h3 class="font-bold theme-text-main text-lg leading-tight mb-2">Microsoft Azure Fundamentals (AZ-900)</h3>
+                            <p class="text-xs theme-text-sub mb-6">Microsoft • Issued Aug 2023</p>
+                            
+                            <div class="flex items-center justify-between mt-auto">
+                                <span class="text-xs font-mono text-gray-400">ID: MS-AZ900-X</span>
+                                <button class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-500 hover:bg-blue-100 hover:text-blue-600 transition">
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PROFILE VIEW (Kept as is) -->
+                <section id="view-profile" class="hidden animate-fade-in max-w-6xl mx-auto w-full">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                             <h2 class="text-3xl font-bold theme-text-main tracking-tight">Your Profile</h2>
+                             <p class="theme-text-sub mt-1">Manage your personal information and preferences.</p>
+                        </div>
+                        <div class="flex gap-4">
+                            <button onclick="handleSync()" id="sync-btn" class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-2xl font-semibold shadow-lg shadow-blue-500/30 hover:bg-blue-700 transition transform hover:-translate-y-0.5">
+                                <i class="fa-solid fa-mobile-screen-button"></i>
+                                <span>Sync to Phone</span>
+                            </button>
+                        </div>
+                    </div>
+                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-1 space-y-8">
+                            <div class="theme-card rounded-[32px] p-8 text-center relative overflow-hidden group">
+                                <button onclick="toggleEditProfile()" id="edit-profile-btn" class="absolute top-6 right-6 w-8 h-8 rounded-full bg-gray-100 dark:bg-white/10 flex items-center justify-center text-gray-500 hover:text-blue-600 transition z-20">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <div class="absolute top-0 left-0 w-full h-24 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+                                <div class="relative z-10 -mt-4">
+                                    <div class="w-24 h-24 rounded-full border-4 border-white dark:border-[#1C1C1E] mx-auto shadow-md overflow-hidden bg-gray-100">
+                                        <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Alya" alt="Profile" class="w-full h-full object-cover">
+                                    </div>
+                                    
+                                    <h3 class="mt-4 text-xl font-bold theme-text-main" id="profile-name">Alya Doe</h3>
+                                    <p class="text-sm text-blue-500 font-medium" id="profile-role">UX/UI Designer</p>
+                                </div>
+
+                                <div class="mt-8 text-left border-t border-gray-100 dark:border-white/5 pt-6 space-y-4">
+                                    <div>
+                                        <label class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Email</label>
+                                        <p class="text-sm font-medium theme-text-main" id="profile-email">alya.doe@gmail.com</p>
+                                    </div>
+                                    <div>
+                                        <label class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Phone</label>
+                                        <p class="text-sm font-medium theme-text-main" id="profile-phone">(021) 478-825-464</p>
+                                    </div>
+                                    <div>
+                                        <label class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Location</label>
+                                        <p class="text-sm font-medium theme-text-main" id="profile-location">Jakarta, Indonesia</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-2 space-y-8">
+                            <div class="theme-card rounded-[32px] p-8">
+                                <h4 class="font-bold theme-text-main mb-4">About Me</h4>
+                                <p class="text-sm leading-relaxed theme-text-sub" id="profile-bio">
+                                    Passionate UX/UI Designer with over 3 years of experience in creating user-centered digital products. I specialize in translating complex requirements into intuitive and visually appealing designs. Experienced in working with cross-functional teams and adapting to fast-paced environments. Always eager to learn new technologies and improve my skills.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ADD CREDENTIAL FORM -->
+                <section id="view-add-credential" class="hidden animate-fade-in max-w-4xl mx-auto w-full">
+                     <div class="mb-8">
+                        <h2 class="text-3xl font-bold theme-text-main tracking-tight">Add Credentials</h2>
+                        <p class="theme-text-sub mt-1">Fill in the details to verify your new skill.</p>
+                    </div>
+
+                    <!-- Clean Form Layout -->
+                    <div class="theme-card rounded-[32px] p-10 md:p-14 relative shadow-sm">
+                        <form onsubmit="handleCredentialSubmit(event)">
+                            <div class="grid grid-cols-1 gap-8">
+                                <!-- Top: Main Info -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div class="space-y-6">
+                                        <div>
+                                            <label class="label-design-old">Credential Name</label>
+                                            <input type="text" class="w-full h-14 px-6 input-design-old text-base" placeholder="e.g. Google UX Design Certificate">
+                                        </div>
+                                        <div>
+                                            <label class="label-design-old">Issuing Organisation</label>
+                                            <input type="text" class="w-full h-14 px-6 input-design-old text-base" placeholder="e.g. Coursera">
+                                        </div>
+                                        <div>
+                                            <label class="label-design-old">Credential ID</label>
+                                            <input type="text" class="w-full h-14 px-6 input-design-old text-base" placeholder="XY-12345-AB">
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col h-full justify-between gap-6">
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="label-design-old">Issue Date</label>
+                                                <input type="date" class="w-full h-14 px-6 input-design-old text-gray-500">
+                                            </div>
+                                            <div>
+                                                <label class="label-design-old">Exp. Date</label>
+                                                <input type="date" class="w-full h-14 px-6 input-design-old text-gray-500">
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Upload Area -->
+                                        <div class="flex-1 border-2 border-dashed border-blue-200 dark:border-blue-800 rounded-[24px] bg-blue-50/30 dark:bg-blue-900/10 p-6 flex flex-col items-center justify-center gap-4 text-center group cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition-all">
+                                            <div class="w-12 h-12 rounded-full bg-white dark:bg-white/10 flex items-center justify-center text-blue-500 shadow-sm">
+                                                <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-bold text-blue-900 dark:text-blue-100 text-sm">Drag & Drop or Click to Upload</p>
+                                                <p class="text-xs text-blue-400 mt-1">Supports: JPG, PNG, PDF (Max 5MB)</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Buttons -->
+                            <div class="mt-12 flex justify-end gap-4 border-t border-gray-100 dark:border-white/5 pt-8">
+                                <button type="button" onclick="switchTab('my-credentials')" class="px-8 py-3.5 rounded-2xl bg-gray-100 dark:bg-white/5 text-gray-500 font-bold hover:bg-gray-200 dark:hover:bg-white/10 transition">Cancel</button>
+                                <button type="submit" class="px-10 py-3.5 rounded-2xl bg-blue-600 text-white font-bold shadow-lg shadow-blue-500/30 hover:bg-blue-700 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                                    Next Step <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                 <!-- JOBS VIEW -->
+                <section id="view-jobs" class="hidden animate-fade-in max-w-6xl mx-auto w-full">
+                     <!-- Job cards content remains same -->
+                     <div class="mb-8 flex justify-between items-end">
+                        <div>
+                            <h2 class="text-3xl font-bold theme-text-main tracking-tight">Job Matches</h2>
+                            <p class="theme-text-sub mt-1">Curated opportunities based on your skill profile.</p>
+                        </div>
+                        <div class="flex gap-2">
+                             <button class="px-4 py-2 theme-card rounded-lg text-sm font-medium theme-text-sub hover:border-blue-300 hover:text-blue-600 transition">Saved (0)</button>
+                             <button class="px-4 py-2 theme-card rounded-lg text-sm font-medium theme-text-sub hover:border-blue-300 hover:text-blue-600 transition"><i class="fa-solid fa-filter mr-2"></i>Filter</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="job-grid">
+                        <!-- Job Card 1 -->
+                        <div class="theme-card rounded-3xl p-6 hover-card group relative flex flex-col justify-between h-full">
+                            <div>
+                                <button class="absolute top-6 right-6 theme-text-sub hover:text-blue-500 transition"><i class="fa-regular fa-bookmark text-xl"></i></button>
+                                <div class="flex items-center gap-4 mb-4">
+                                    <div class="w-12 h-12 rounded-xl bg-black flex items-center justify-center text-white text-xl shadow-md border border-gray-700">
+                                        <i class="fa-brands fa-apple"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold theme-text-main leading-tight job-title">Product Designer</h3>
+                                        <p class="text-xs theme-text-sub job-company">Apple Inc. • Cupertino</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 mb-6">
+                                    <span class="bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-md">Full-time</span>
+                                    <span class="bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-md">Senior Level</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-white/5 mt-auto">
+                                <div class="flex flex-col">
+                                    <span class="text-[10px] uppercase font-bold theme-text-sub">Match Score</span>
+                                    <span class="text-2xl font-bold text-green-500">92%</span>
+                                </div>
+                                <button onclick="openVerificationModal()" class="bg-[#1D1D1F] dark:bg-white text-white dark:text-black text-xs font-bold px-5 py-2.5 rounded-full hover:bg-gray-800 dark:hover:bg-gray-200 transition shadow-lg">Apply Now</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Job Card 2 -->
+                        <div class="theme-card rounded-3xl p-6 hover-card group relative flex flex-col justify-between h-full">
+                            <div>
+                                <button class="absolute top-6 right-6 theme-text-sub hover:text-blue-500 transition"><i class="fa-regular fa-bookmark text-xl"></i></button>
+                                <div class="flex items-center gap-4 mb-4">
+                                    <div class="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center text-white text-xl shadow-md">
+                                        <i class="fa-brands fa-google"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold theme-text-main leading-tight job-title">UX Researcher</h3>
+                                        <p class="text-xs theme-text-sub job-company">Google • Remote</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 mb-6">
+                                    <span class="bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-md">Contract</span>
+                                    <span class="bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-md">Mid Level</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-white/5 mt-auto">
+                                <div class="flex flex-col">
+                                    <span class="text-[10px] uppercase font-bold theme-text-sub">Match Score</span>
+                                    <span class="text-2xl font-bold text-blue-500">88%</span>
+                                </div>
+                                <button onclick="openVerificationModal()" class="bg-[#1D1D1F] dark:bg-white text-white dark:text-black text-xs font-bold px-5 py-2.5 rounded-full hover:bg-gray-800 dark:hover:bg-gray-200 transition shadow-lg">Apply Now</button>
+                            </div>
+                        </div>
+
+                        <!-- Job Card 3 -->
+                        <div class="theme-card rounded-3xl p-6 hover-card group relative flex flex-col justify-between h-full">
+                            <div>
+                                <button class="absolute top-6 right-6 theme-text-sub hover:text-blue-500 transition"><i class="fa-regular fa-bookmark text-xl"></i></button>
+                                <div class="flex items-center gap-4 mb-4">
+                                    <div class="w-12 h-12 rounded-xl bg-[#00A4EF] flex items-center justify-center text-white text-xl shadow-md">
+                                        <i class="fa-brands fa-microsoft"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold theme-text-main leading-tight job-title">UI Engineer</h3>
+                                        <p class="text-xs theme-text-sub job-company">Microsoft • Seattle</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 mb-6">
+                                    <span class="bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-md">Full-time</span>
+                                    <span class="bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-md">Entry Level</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-white/5 mt-auto">
+                                <div class="flex flex-col">
+                                    <span class="text-[10px] uppercase font-bold theme-text-sub">Match Score</span>
+                                    <span class="text-2xl font-bold text-orange-400">75%</span>
+                                </div>
+                                <button onclick="openVerificationModal()" class="bg-[#1D1D1F] dark:bg-white text-white dark:text-black text-xs font-bold px-5 py-2.5 rounded-full hover:bg-gray-800 dark:hover:bg-gray-200 transition shadow-lg">Apply Now</button>
+                            </div>
+                        </div>
+
+                        <!-- Job Card 4 -->
+                        <div class="theme-card rounded-3xl p-6 hover-card group relative flex flex-col justify-between h-full">
+                            <div>
+                                <button class="absolute top-6 right-6 theme-text-sub hover:text-blue-500 transition"><i class="fa-regular fa-bookmark text-xl"></i></button>
+                                <div class="flex items-center gap-4 mb-4">
+                                    <div class="w-12 h-12 rounded-xl bg-orange-500 flex items-center justify-center text-white text-xl shadow-md">
+                                        <i class="fa-brands fa-amazon"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold theme-text-main leading-tight job-title">UX Designer</h3>
+                                        <p class="text-xs theme-text-sub job-company">Amazon • Seattle</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 mb-6">
+                                    <span class="bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-md">On-site</span>
+                                    <span class="bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-md">Senior</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-white/5 mt-auto">
+                                <div class="flex flex-col">
+                                    <span class="text-[10px] uppercase font-bold theme-text-sub">Match Score</span>
+                                    <span class="text-2xl font-bold text-yellow-500">89%</span>
+                                </div>
+                                <button onclick="openVerificationModal()" class="bg-[#1D1D1F] dark:bg-white text-white dark:text-black text-xs font-bold px-5 py-2.5 rounded-full hover:bg-gray-800 dark:hover:bg-gray-200 transition shadow-lg">Apply Now</button>
+                            </div>
+                        </div>
+
+                        <!-- Job Card 5 -->
+                        <div class="theme-card rounded-3xl p-6 hover-card group relative flex flex-col justify-between h-full">
+                            <div>
+                                <button class="absolute top-6 right-6 theme-text-sub hover:text-blue-500 transition"><i class="fa-regular fa-bookmark text-xl"></i></button>
+                                <div class="flex items-center gap-4 mb-4">
+                                    <div class="w-12 h-12 rounded-xl bg-red-600 flex items-center justify-center text-white text-xl shadow-md">
+                                        <i class="fa-solid fa-car"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold theme-text-main leading-tight job-title">HMI Designer</h3>
+                                        <p class="text-xs theme-text-sub job-company">Tesla • Palo Alto</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 mb-6">
+                                    <span class="bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-md">In-person</span>
+                                    <span class="bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-md">Expert</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-white/5 mt-auto">
+                                <div class="flex flex-col">
+                                    <span class="text-[10px] uppercase font-bold theme-text-sub">Match Score</span>
+                                    <span class="text-2xl font-bold text-red-500">84%</span>
+                                </div>
+                                <button onclick="openVerificationModal()" class="bg-[#1D1D1F] dark:bg-white text-white dark:text-black text-xs font-bold px-5 py-2.5 rounded-full hover:bg-gray-800 dark:hover:bg-gray-200 transition shadow-lg">Apply Now</button>
+                            </div>
+                        </div>
+
+                        <!-- Job Card 6 -->
+                        <div class="theme-card rounded-3xl p-6 hover-card group relative flex flex-col justify-between h-full">
+                            <div>
+                                <button class="absolute top-6 right-6 theme-text-sub hover:text-blue-500 transition"><i class="fa-regular fa-bookmark text-xl"></i></button>
+                                <div class="flex items-center gap-4 mb-4">
+                                    <div class="w-12 h-12 rounded-xl bg-[#FF5A5F] flex items-center justify-center text-white text-xl shadow-md">
+                                        <i class="fa-brands fa-airbnb"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold theme-text-main leading-tight job-title">Experience Designer</h3>
+                                        <p class="text-xs theme-text-sub job-company">Airbnb • San Francisco</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 mb-6">
+                                    <span class="bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-md">Remote</span>
+                                    <span class="bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 text-[10px] font-bold px-2.5 py-1 rounded-md">Mid Level</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-white/5 mt-auto">
+                                <div class="flex flex-col">
+                                    <span class="text-[10px] uppercase font-bold theme-text-sub">Match Score</span>
+                                    <span class="text-2xl font-bold text-pink-500">91%</span>
+                                </div>
+                                <button onclick="openVerificationModal()" class="bg-[#1D1D1F] dark:bg-white text-white dark:text-black text-xs font-bold px-5 py-2.5 rounded-full hover:bg-gray-800 dark:hover:bg-gray-200 transition shadow-lg">Apply Now</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let growthChartInstance = null;
+        let radarChartInstance = null;
+        let recordingInterval = null;
+        let mediaStream = null;
+        let isEditingProfile = false;
+
+        // --- CHATBOT LOGIC (CONTEXT AWARE) ---
+        function toggleChatbot() {
+            const container = document.getElementById('chatbot-container');
+            const toggle = document.getElementById('chatbot-toggle');
+            container.classList.toggle('open');
+            toggle.classList.toggle('open');
+            
+            // Focus input when opened
+            if (container.classList.contains('open')) {
+                document.getElementById('chat-input').focus();
+                // Send welcome message if empty
+                const history = document.getElementById('chat-history');
+                if (history.children.length === 0) {
+                    addBotMessage("Hello Alya! I see you're interested in Design & UX. Ask me about available jobs or how to improve your index score.");
+                }
+            }
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // Add User Message
+            addUserMessage(message);
+            input.value = '';
+
+            // Simulate AI Response
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                removeTypingIndicator();
+                const response = generateAIResponse(message);
+                addBotMessage(response);
+            }, 1000); // Shorter delay for snappier feel
+        }
+
+        function addUserMessage(text) {
+            const history = document.getElementById('chat-history');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'chat-message user';
+            msgDiv.innerText = text;
+            history.appendChild(msgDiv);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        function addBotMessage(text) {
+            const history = document.getElementById('chat-history');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'chat-message bot';
+            // Use marked to parse markdown
+            msgDiv.innerHTML = marked.parse(text); 
+            history.appendChild(msgDiv);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const history = document.getElementById('chat-history');
+            const indicator = document.createElement('div');
+            indicator.id = 'typing-indicator';
+            indicator.className = 'chat-message bot typing-indicator';
+            indicator.innerHTML = '<span></span><span></span><span></span>';
+            history.appendChild(indicator);
+            history.scrollTop = history.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) indicator.remove();
+        }
+
+        // --- THE "REAL" AI LOGIC ---
+        function generateAIResponse(query) {
+            const q = query.toLowerCase();
+            
+            // 1. DYNAMIC JOB SEARCH
+            if (q.includes('job') || q.includes('work') || q.includes('career') || q.includes('position')) {
+                // Scrape jobs from DOM
+                const jobTitles = Array.from(document.querySelectorAll('.job-title')).map(el => el.innerText);
+                const companies = Array.from(document.querySelectorAll('.job-company')).map(el => el.innerText.split('•')[0].trim());
+                
+                if (jobTitles.length > 0) {
+                    const randomIdx = Math.floor(Math.random() * jobTitles.length);
+                    const randomJob = jobTitles[randomIdx];
+                    const randomCompany = companies[randomIdx];
+                    return `I found **${jobTitles.length} matching jobs** for you right now. 
+                    
+The top recommendation is **${randomJob}** at **${randomCompany}** which has a high match score. 
+
+Other interesting roles include:
+* ${jobTitles[(randomIdx + 1) % jobTitles.length]} at ${companies[(randomIdx + 1) % companies.length]}
+* ${jobTitles[(randomIdx + 2) % jobTitles.length]} at ${companies[(randomIdx + 2) % companies.length]}
+
+Would you like me to highlight the others?`;
+                }
+                return "I don't see any open positions matching your profile at the moment. Try updating your skills.";
+            }
+
+            // 2. SKILL ANALYSIS
+            if (q.includes('skill') || q.includes('improve') || q.includes('learn') || q.includes('weakness')) {
+                return `Here is a breakdown of your current skill profile:
+
+* **Wireframing:** Strong at **80%**
+* **Design & Prototyping:** Excellent at **90%**
+* **Technical:** Lagging at **45%**
+
+To increase your Skills Index from **76** to **85**, I highly recommend taking a 'React for Designers' course. This technical boost would open up UI Engineer roles.`;
+            }
+
+            // 3. PROFILE / IDENTITY
+            if (q.includes('profile') || q.includes('who am i') || q.includes('my name')) {
+                const name = document.getElementById('profile-name') ? document.getElementById('profile-name').innerText : "Alya";
+                const role = document.getElementById('profile-role') ? document.getElementById('profile-role').innerText : "Designer";
+                return `You are logged in as **${name}**, a ${role} based in Jakarta. 
+
+Your profile is currently **76% complete**. You have a Bachelor's in Digital Product Innovation and certificates in Google UX Design. You excel in Design & Prototyping!`;
+            }
+
+            // 4. STATUS / VERIFICATION
+            if (q.includes('verify') || q.includes('status') || q.includes('application')) {
+                return `Your application for **Product Designer at Apple** is currently **pending verification**. 
+                
+Please ensure you complete the **video response stage** if you haven't already to speed up the process.`;
+            }
+
+            // 5. GREETINGS
+            if (q.includes('hello') || q.includes('hi') || q.includes('hey')) {
+                return "Hi there! I'm ready to help analyze your career path. What do you need?";
+            }
+            
+            // FALLBACK
+            return `I'm not sure about that specific query yet. Try asking about:
+* **Job matches**
+* **Skill improvements**
+* **My profile details**`;
+        }
+
+
+        // --- INDEX DETAILS MODAL ---
+        function openIndexDetails() {
+            const modal = document.getElementById('index-details-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('div').classList.remove('scale-95');
+                modal.querySelector('div').classList.add('scale-100');
+            }, 10);
+            
+            // Init Radar Chart
+            setTimeout(() => {
+                const ctx = document.getElementById('skillsRadarChart').getContext('2d');
+                if (radarChartInstance) radarChartInstance.destroy();
+                
+                const isDark = document.body.classList.contains('dark-mode');
+                
+                // Create Gradient Fill for Radar
+                const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+                gradient.addColorStop(0, 'rgba(59, 130, 246, 0.5)'); // Blue start
+                gradient.addColorStop(1, 'rgba(59, 130, 246, 0.05)'); // Blue end
+
+                radarChartInstance = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Technical', 'Design', 'Research', 'Leadership', 'Soft Skills'],
+                        datasets: [{
+                            label: 'Current Skill Level',
+                            data: [82, 90, 75, 65, 70],
+                            fill: true,
+                            backgroundColor: gradient,
+                            borderColor: '#3B82F6',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#3B82F6',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: '#3B82F6',
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        elements: {
+                            line: { borderWidth: 3 }
+                        },
+                        scales: {
+                            r: {
+                                angleLines: { color: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' },
+                                grid: { color: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' },
+                                pointLabels: {
+                                    color: isDark ? '#A1A1A6' : '#6B7280',
+                                    font: { size: 11, weight: 'bold' }
+                                },
+                                ticks: { display: false, backdropColor: 'transparent' }
+                            }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }, 200);
+        }
+
+        function closeIndexDetails() {
+            const modal = document.getElementById('index-details-modal');
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.remove('scale-100');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // --- EDIT PROFILE LOGIC ---
+        function toggleEditProfile() {
+            const btn = document.getElementById('edit-profile-btn');
+            const icon = btn.querySelector('i');
+            const fields = ['name', 'role', 'email', 'phone', 'location', 'bio'];
+            
+            if (!isEditingProfile) {
+                // Enter Edit Mode
+                fields.forEach(field => {
+                    const el = document.getElementById('profile-' + field);
+                    const currentVal = el.innerText;
+                    if(field === 'bio') {
+                        el.innerHTML = `<textarea id="input-${field}" class="profile-input h-32 resize-none">${currentVal}</textarea>`;
+                    } else {
+                        el.innerHTML = `<input id="input-${field}" type="text" class="profile-input" value="${currentVal}">`;
+                    }
+                });
+                icon.className = 'fa-solid fa-floppy-disk';
+                btn.className = "absolute top-6 right-6 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 transition z-20 shadow-lg";
+                isEditingProfile = true;
+            } else {
+                // Save Changes
+                fields.forEach(field => {
+                    const input = document.getElementById('input-' + field);
+                    const el = document.getElementById('profile-' + field);
+                    el.innerText = input.value;
+                });
+                
+                showToast('Profile updated successfully!', 'success');
+                
+                icon.className = 'fa-solid fa-pen text-xs';
+                btn.className = "absolute top-6 right-6 w-8 h-8 rounded-full bg-gray-100 dark:bg-white/10 flex items-center justify-center text-gray-500 hover:text-blue-600 transition z-20";
+                isEditingProfile = false;
+            }
+        }
+
+        // --- VERIFICATION LOGIC ---
+        function openVerificationModal() {
+            const modal = document.getElementById('verification-modal');
+            const content = document.getElementById('verification-content');
+            const closeBtn = document.getElementById('verify-close-btn');
+
+            closeBtn.classList.add('hidden');
+            
+            // Render Intro Screen
+            content.innerHTML = `
+                <div class="text-center animate-fade-in">
+                    <div class="w-20 h-20 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                        <i class="fa-solid fa-shield-halved text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold theme-text-main mb-2">Verification Required</h3>
+                    <p class="text-sm theme-text-sub mb-8">To ensure application quality, please complete this quick 2-stage verification test.</p>
+                    <button onclick="startVideoStage()" class="w-full py-3.5 bg-[#007AFF] hover:bg-blue-600 text-white font-bold rounded-2xl transition shadow-lg">Start Verification</button>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('div').classList.remove('scale-95');
+                modal.querySelector('div').classList.add('scale-100');
+            }, 10);
+        }
+
+        // STAGE 1: VIDEO INTERVIEW
+        function startVideoStage() {
+            const content = document.getElementById('verification-content');
+            content.innerHTML = `
+                <div class="animate-fade-in flex flex-col h-full">
+                    <div class="mb-4">
+                        <span class="text-xs font-bold text-blue-500 uppercase tracking-wider">Stage 1 of 2</span>
+                        <h3 class="text-xl font-bold theme-text-main">Video Response</h3>
+                        <p class="text-sm theme-text-sub mt-1">"Tell us about a time you solved a complex UX problem."</p>
+                    </div>
+                    
+                    <div class="flex-1 bg-gray-900 rounded-2xl relative overflow-hidden mb-6 flex items-center justify-center group">
+                        <video id="video-feed" autoplay playsinline class="w-full h-full object-cover transform scale-x-[-1]"></video>
+                        
+                        <div class="absolute inset-0 bg-black/40 z-10 flex items-center justify-center" id="camera-placeholder">
+                            <div class="text-white text-center opacity-70">
+                                <i class="fa-solid fa-camera text-4xl mb-2"></i>
+                                <p class="text-xs">Camera Preview</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Mock Recording UI -->
+                        <div id="recording-ui" class="absolute top-4 right-4 z-20 flex items-center gap-2 bg-black/60 px-3 py-1 rounded-full hidden">
+                            <div class="recording-pulse"></div>
+                            <span class="text-white text-xs font-mono" id="record-timer">00:00</span>
+                        </div>
+                        <div id="video-saved-ui" class="absolute inset-0 z-30 bg-gray-800 flex items-center justify-center hidden">
+                            <div class="text-center text-green-400">
+                                <i class="fa-solid fa-circle-check text-5xl mb-2"></i>
+                                <p class="font-bold">Video Saved</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button id="record-btn" onclick="toggleRecording()" class="flex-1 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-microphone"></i> <span>Record Answer</span>
+                        </button>
+                        <button id="next-stage-btn" onclick="startCVStage()" class="flex-1 py-3 bg-gray-100 dark:bg-white/10 text-gray-400 cursor-not-allowed font-bold rounded-xl transition" disabled>
+                            Next Stage
+                        </button>
+                    </div>
+                </div>
+            `;
+            initCamera();
+        }
+
+        async function initCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                const video = document.getElementById('video-feed');
+                if (video) {
+                    video.srcObject = stream;
+                    mediaStream = stream;
+                    document.getElementById('camera-placeholder').classList.add('hidden');
+                }
+            } catch (err) {
+                console.error("Error accessing camera: ", err);
+                alert("Could not access camera. Please check permissions.");
+            }
+        }
+
+        function stopCamera() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+        }
+
+        function toggleRecording() {
+            const btn = document.getElementById('record-btn');
+            const ui = document.getElementById('recording-ui');
+            const timer = document.getElementById('record-timer');
+            const savedUi = document.getElementById('video-saved-ui');
+            const nextBtn = document.getElementById('next-stage-btn');
+
+            if (btn.classList.contains('recording')) {
+                // STOP RECORDING
+                clearInterval(recordingInterval);
+                ui.classList.add('hidden');
+                savedUi.classList.remove('hidden');
+                stopCamera(); // Stop the camera stream when recording stops
+                
+                btn.innerHTML = '<i class="fa-solid fa-rotate-left"></i> <span>Re-record</span>';
+                btn.classList.remove('recording', 'bg-gray-600');
+                btn.classList.add('bg-gray-200', 'text-gray-700', 'dark:bg-white/10', 'dark:text-white');
+                
+                nextBtn.disabled = false;
+                nextBtn.classList.remove('bg-gray-100', 'text-gray-400', 'cursor-not-allowed', 'dark:bg-white/10');
+                nextBtn.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-700');
+            } else {
+                // START RECORDING
+                savedUi.classList.add('hidden');
+                btn.classList.add('recording', 'bg-gray-600');
+                btn.classList.remove('bg-red-500', 'hover:bg-red-600', 'bg-gray-200', 'text-gray-700');
+                btn.innerHTML = '<i class="fa-solid fa-stop"></i> <span>Stop Recording</span>';
+                
+                ui.classList.remove('hidden');
+                
+                // If re-recording, restart camera
+                if (!mediaStream) {
+                    initCamera();
+                }
+                
+                let seconds = 0;
+                timer.innerText = "00:00";
+                recordingInterval = setInterval(() => {
+                    seconds++;
+                    const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+                    const secs = (seconds % 60).toString().padStart(2, '0');
+                    timer.innerText = `${mins}:${secs}`;
+                }, 1000);
+            }
+        }
+
+        // STAGE 2: CV CHALLENGE
+        function startCVStage() {
+            stopCamera(); // Ensure camera is off
+            const content = document.getElementById('verification-content');
+            
+            // Loading State
+            content.innerHTML = `
+                <div class="text-center animate-fade-in py-10">
+                    <i class="fa-solid fa-circle-notch fa-spin text-4xl text-blue-500 mb-4"></i>
+                    <h3 class="text-lg font-bold theme-text-main">Scanning your CV...</h3>
+                    <p class="text-sm theme-text-sub">Extracting keywords to generate questions.</p>
+                </div>
+            `;
+
+            setTimeout(() => {
+                // Render Form
+                content.innerHTML = `
+                    <div class="animate-fade-in flex flex-col h-full">
+                        <div class="mb-6">
+                            <span class="text-xs font-bold text-blue-500 uppercase tracking-wider">Stage 2 of 2</span>
+                            <h3 class="text-xl font-bold theme-text-main">Skill Challenge</h3>
+                            <p class="text-xs theme-text-sub mt-1">Based on your experience with <span class="font-semibold text-blue-500">Figma</span> and <span class="font-semibold text-blue-500">Team Leadership</span>.</p>
+                        </div>
+                        
+                        <div class="space-y-4 mb-6 flex-1 overflow-y-auto pr-2 custom-scrollbar">
+                            <div>
+                                <label class="block text-xs font-bold theme-text-main mb-2">1. Describe your design handoff process in Figma.</label>
+                                <textarea class="w-full h-20 rounded-xl input-apple p-3 text-sm resize-none" placeholder="Type your answer..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold theme-text-main mb-2">2. How do you resolve conflicts within your design team?</label>
+                                <textarea class="w-full h-20 rounded-xl input-apple p-3 text-sm resize-none" placeholder="Type your answer..."></textarea>
+                            </div>
+                        </div>
+
+                        <button onclick="finishVerification()" class="w-full py-3.5 bg-[#007AFF] hover:bg-blue-600 text-white font-bold rounded-2xl transition shadow-lg">Submit Answers</button>
+                    </div>
+                `;
+            }, 2000);
+        }
+
+        // FINAL SUCCESS
+        function finishVerification() {
+            const content = document.getElementById('verification-content');
+            const closeBtn = document.getElementById('verify-close-btn');
+            
+            // Processing
+            content.innerHTML = `
+                <div class="text-center animate-fade-in py-10">
+                    <i class="fa-solid fa-circle-notch fa-spin text-4xl text-green-500 mb-4"></i>
+                    <h3 class="text-lg font-bold theme-text-main">Finalizing Application...</h3>
+                </div>
+            `;
+
+            setTimeout(() => {
+                closeBtn.classList.remove('hidden');
+                content.innerHTML = `
+                    <div class="text-center animate-fade-in">
+                        <div class="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-green-500/30">
+                             <i class="fa-solid fa-check text-4xl text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold theme-text-main mb-4">You're All Set!</h3>
+                        <p class="text-sm theme-text-sub mb-6 leading-relaxed">
+                            Thanks for using Skills Passport. Your credentials are verified and your application has been sent.
+                        </p>
+                        <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-2xl mb-8 border border-blue-100 dark:border-blue-900/30">
+                            <p class="text-xs text-blue-800 dark:text-blue-300 font-medium">
+                                Give us 1-2 business days to work our magic. Track the status in your Skill Index.
+                            </p>
+                        </div>
+                        <button onclick="closeVerificationModal()" class="w-full py-3.5 bg-[#007AFF] hover:bg-blue-600 text-white font-bold rounded-2xl transition shadow-lg shadow-blue-500/30">Return to Skills Index</button>
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function closeVerificationModal() {
+            stopCamera(); // Safety cleanup
+            const modal = document.getElementById('verification-modal');
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.remove('scale-100');
+            modal.querySelector('div').classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 500);
+        }
+
+        // ... [Existing helper functions] ...
+        function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Loading...';
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+            setTimeout(() => {
+                const loginView = document.getElementById('login-view');
+                loginView.classList.add('login-exit-active');
+                setTimeout(() => {
+                    loginView.style.display = 'none';
+                    const appContainer = document.getElementById('app-container');
+                    appContainer.classList.remove('hidden');
+                    // SHOW CHATBOT BUTTON ON LOGIN
+                    document.getElementById('chatbot-toggle').classList.add('visible');
+                    
+                    void appContainer.offsetWidth;
+                    appContainer.classList.add('app-enter-active');
+                    initChart();
+                    showToast('Welcome back, Alya!', 'success');
+                }, 400); 
+            }, 1200);
+        }
+
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notification-dropdown');
+            dropdown.classList.toggle('active');
+            if (dropdown.classList.contains('active')) {
+                document.addEventListener('click', closeNotificationsOutside);
+            } else {
+                document.removeEventListener('click', closeNotificationsOutside);
+            }
+        }
+
+        function closeNotificationsOutside(e) {
+            const dropdown = document.getElementById('notification-dropdown');
+            const btn = e.target.closest('button[onclick="toggleNotifications()"]');
+            if (!dropdown.contains(e.target) && !btn) {
+                dropdown.classList.remove('active');
+                document.removeEventListener('click', closeNotificationsOutside);
+            }
+        }
+        
+        function clearNotifications() {
+             const list = document.getElementById('notification-list');
+             list.innerHTML = '<div class="text-center py-6 text-xs text-gray-400">No new notifications</div>';
+             document.getElementById('notif-badge').style.display = 'none';
+        }
+
+        function handleSync() {
+            const btn = document.getElementById('sync-btn');
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Generating...</span>';
+            btn.disabled = true;
+            setTimeout(() => {
+                const modal = document.getElementById('sync-modal');
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    modal.querySelector('div').classList.remove('scale-95');
+                    modal.querySelector('div').classList.add('scale-100');
+                }, 10);
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+            }, 800);
+        }
+
+        function closeSyncModal() {
+            const modal = document.getElementById('sync-modal');
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.remove('scale-100');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function toggleTheme() {
+            const body = document.getElementById('body-root');
+            const icon = document.querySelector('#theme-btn i');
+            body.classList.toggle('dark-mode');
+            if (body.classList.contains('dark-mode')) {
+                icon.className = 'fa-solid fa-moon';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                icon.className = 'fa-solid fa-sun';
+                localStorage.setItem('theme', 'light');
+            }
+            if (growthChartInstance) updateChartTheme();
+        }
+
+        function switchTab(tabName) {
+            // Hide all main views
+            const views = ['dashboard', 'my-credentials', 'jobs', 'profile', 'add-credential'];
+            views.forEach(name => {
+                const view = document.getElementById('view-' + name);
+                if (view) view.classList.add('hidden');
+            });
+
+            // Show selected view
+            const view = document.getElementById('view-' + tabName);
+            if (view) {
+                view.classList.remove('hidden');
+                view.classList.remove('animate-fade-in');
+                void view.offsetWidth; 
+                view.classList.add('animate-fade-in');
+            }
+
+            // Handle Navbar State
+            // Reset all buttons
+            ['dashboard', 'my-credentials', 'jobs'].forEach(name => {
+                const btn = document.getElementById('tab-' + name);
+                if(btn) btn.className = "nav-btn px-5 py-2 rounded-lg text-sm font-medium transition-all";
+            });
+
+            // Highlight Logic
+            if (tabName === 'add-credential') {
+                const credBtn = document.getElementById('tab-my-credentials');
+                if(credBtn) credBtn.className = "nav-btn active px-5 py-2 rounded-lg text-sm font-semibold transition-all";
+            } else {
+                const activeBtn = document.getElementById('tab-' + tabName);
+                if (activeBtn) activeBtn.className = "nav-btn active px-5 py-2 rounded-lg text-sm font-semibold transition-all";
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const icon = type === 'success' ? '<i class="fa-solid fa-circle-check"></i>' : '<i class="fa-solid fa-circle-xmark"></i>';
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function handleCredentialSubmit(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Verifying...';
+            btn.disabled = true;
+            setTimeout(() => {
+                showToast('Credential verified & added successfully!', 'success');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                e.target.reset();
+                switchTab('my-credentials');
+            }, 1500);
+        }
+
+        function updateChartTheme() {
+            const isDark = document.body.classList.contains('dark-mode');
+            const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : '#F1F5F9';
+            const tickColor = isDark ? '#A1A1A6' : '#94A3B8';
+            const pointColor = isDark ? '#1C1C1E' : '#FFFFFF';
+            
+            // Update Growth Chart
+            if (growthChartInstance) {
+                growthChartInstance.options.scales.x.ticks.color = tickColor;
+                growthChartInstance.options.scales.y.grid.color = gridColor;
+                growthChartInstance.options.scales.y.ticks.color = tickColor;
+                growthChartInstance.data.datasets[0].pointBackgroundColor = pointColor;
+                growthChartInstance.update();
+            }
+            
+            // Update Radar Chart if it exists
+            if (radarChartInstance) {
+                radarChartInstance.options.scales.r.angleLines.color = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
+                radarChartInstance.options.scales.r.grid.color = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
+                radarChartInstance.options.scales.r.pointLabels.color = isDark ? '#A1A1A6' : '#6B7280';
+                radarChartInstance.update();
+            }
+        }
+
+        function enrollCert(btn) {
+            // Animation/State change
+            const icon = btn.querySelector('i');
+            btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+            btn.classList.add('bg-green-500', 'text-white');
+            btn.classList.remove('bg-blue-50', 'text-blue-600', 'hover:bg-blue-600', 'hover:text-white', 'dark:bg-white/10'); 
+            
+            showToast("Certification added to your learning path!", "success");
+        }
+
+        function initChart() {
+             const ctx = document.getElementById('growthChart').getContext('2d');
+            let gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(37, 99, 235, 0.15)');
+            gradient.addColorStop(1, 'rgba(37, 99, 235, 0)');
+            const isDark = document.body.classList.contains('dark-mode');
+            growthChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Your Growth',
+                        data: [65, 72, 68, 80, 85, 92],
+                        borderColor: '#2563EB',
+                        backgroundColor: gradient,
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointBackgroundColor: isDark ? '#1C1C1E' : '#FFFFFF',
+                        pointBorderColor: '#2563EB',
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        fill: true
+                    },
+                    {
+                        label: 'Market Avg',
+                        data: [60, 62, 65, 68, 70, 72],
+                        borderColor: '#CBD5E1',
+                        borderDash: [6, 6],
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        tension: 0.4,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1E293B',
+                            padding: 12,
+                            titleFont: { size: 13 },
+                            bodyFont: { size: 13 },
+                            cornerRadius: 8,
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        x: { 
+                            grid: { display: false },
+                            ticks: { 
+                                font: { size: 11, family: "sans-serif" }, 
+                                color: isDark ? '#A1A1A6' : '#94A3B8' 
+                            }
+                        },
+                        y: { 
+                            border: { display: false },
+                            grid: { 
+                                color: isDark ? 'rgba(255, 255, 255, 0.1)' : '#F1F5F9' 
+                            },
+                            ticks: { 
+                                font: { size: 11 }, 
+                                color: isDark ? '#A1A1A6' : '#94A3B8', 
+                                stepSize: 20 
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.addEventListener('load', function() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.getElementById('body-root').classList.add('dark-mode');
+                document.querySelector('#theme-btn i').className = 'fa-solid fa-moon';
+            }
+        });
+    </script>
+</body>
+</html>
